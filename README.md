@@ -21,7 +21,7 @@ Track: **Commerce & Real World**, QIE Hackathon 3.0 (Mainnet Edition).
 | Path | Time | What you need | What you'll see |
 |---|---|---|---|
 | A. Watch | 3.5 min | Nothing | [The demo video](https://youtu.be/TDooahJcRK4): a locked kit on mainnet, a real payment split 99/1 in one transaction, the controller switching on, a cash top-up by an agent, an offline keypad code accepted with no internet, tamper lock and reset, a refused repossession, and live network numbers. |
-| B. Check it, no wallet | 2 min | A browser | Open the live app's home page: the meter at the top is the demo kit, read live from mainnet. Then open the **Trust proofs** below: real mainnet transactions where the installer tries to cheat and the contract refuses. |
+| B. Check it, no wallet | 2 min | A browser | Open the live app's home page: the meter at the top is the demo kit, read live from mainnet. Then open the **Trust proofs** below: real mainnet transactions where the installer tries to cheat and the contract refuses. **Built on by others** shows a third-party project paying a kit cross-chain. |
 | C. Try it | 5 min | QIE Wallet with ~2 QIE | Open the demo kit's page and pay 1 QIE. The meter adds time within a few seconds, and the Wokwi controller turns on at its next poll. |
 | D. Read the code | 10 min | GitHub | Start with [`contracts/src/ImolePAYG.sol`](contracts/src/ImolePAYG.sol), then the tests in [`contracts/test`](contracts/test). |
 
@@ -55,6 +55,14 @@ The same run also recorded the happy path: the customer [accepted the plan](http
 Those happened on kit 1, the first test kit. The live demo meter and the Wokwi controller now use **kit 2**, set up the same way on mainnet: the installer [registered](https://mainnet.qie.digital/tx/0xb83fa3c64866b511ad56792e184429dceabd7a27a0791bef62096cf7334d5006), the customer was [ID-verified](https://mainnet.qie.digital/tx/0x63be54dc61d7f8073e80ac0c2038a131dae0a96b4c9e0180e08ca6b7495b2d78), the kit was [listed](https://mainnet.qie.digital/tx/0xf9f2f8ed6934252f5f9263bcf34aaa936f9d97fa4a502964c99fa7140751a493), the customer [accepted](https://mainnet.qie.digital/tx/0xc322495214d7bdd3ef16e8964d2ed429e51f86dff73994f02015502c65180859) and [paid 1 QIE](https://mainnet.qie.digital/tx/0x6dcd801e8e3fe6c91608a5de8ef008c91b2927b927e80107089779865b1b9d6c).
 
 Run `contracts/script/demo.sh` (or `launch.command`) to produce these on your own deployment.
+
+## Built on by others
+
+Imole's contract is open: anyone can pay toward a plan, from any wallet or contract. On 27 November 2026 a third-party project we had no contact with used that.
+
+A cross-chain payment project, called Landfall in its contract source, deployed an [`ImoleAdapter`](https://mainnet.qie.digital/address/0xcc32FEE5EF8e991a17E83Db62dE1352fBdB62716) on QIE Mainnet. Its source is verified, and it describes itself as paying "toward an active Imole pay-as-you-go solar plan". In [this transaction](https://mainnet.qie.digital/tx/0xa6b8e91f1c2ecdd6ea308d5ad3b25d460f4f3d75d6f90d6ca2d6f803d2ad132f), a payment that started on Base was settled on QIE by Landfall's [`DestinationExecutor`](https://mainnet.qie.digital/address/0x814b14BAdE84d283f6c22677Ad424f581fb92940), and the adapter paid **0.1915 QUSDC toward plan 2 (kit 2)**. Imole handled it like any other payment: 99% (0.1896 QUSDC) straight to the installer, 1% fee, and the kit's paid time extended.
+
+This is the first payment from outside our own wallets. It shows the contract working as a building block: another team read the interface, wrote an adapter against it and moved real money through it, with no change to Imole. It also opens a route we hadn't built ourselves: a relative abroad paying a kit from another chain.
 
 ## How it uses QIE
 
@@ -145,7 +153,7 @@ Being honest about the hard parts of pay-as-you-go solar:
 - **Physical tampering.** The lid switch catches opening the case, but someone determined can still bypass a separate controller by rewiring. Production kits put the controller inside the battery pack (see [Protecting the installer](#protecting-the-installer)).
 - **Agent liquidity.** An installer topping up their own customers barely needs a float (each top-up costs them 1%). Third-party agents spend real float and refill it by swapping QIE on QIEDEX or buying QUSDC, which still goes through an exchange or OTC desk. The mobile-money webhook is a working prototype; going live needs a licensed payment partner.
 - **Credit risk.** Imole enforces the terms an installer chooses; it doesn't decide who should get credit. An on-chain payment history is the start of a credit record, not a credit score.
-- **Traction.** At submission this is one demo kit plus early pilots, not a network. The numbers on the home page are live and unedited.
+- **Traction.** Still small: two kits and three payments on mainnet, two from our own wallets and one from a third-party integration (see [Built on by others](#built-on-by-others)). It isn't yet a network of installers. The numbers on the home page are live and unedited.
 
 ## Repository
 
